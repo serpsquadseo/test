@@ -10,6 +10,7 @@ import { extractLinks } from "./checks/links";
 import { checkSeo } from "./checks/seo";
 import { checkAccessibility } from "./checks/accessibility";
 import { checkPerformance } from "./checks/performance";
+import { checkSiteFiles } from "./checks/site";
 import type {
   AuditOptions,
   AuditReport,
@@ -35,6 +36,9 @@ export async function runAudit(options: AuditOptions): Promise<AuditReport> {
     throw new Error("Please provide a valid http(s) URL.");
   }
   const maxPages = Math.min(Math.max(1, options.maxPages || 1), MAX_PAGES_CAP);
+
+  // Site-level robots.txt / sitemap.xml checks run in parallel with the crawl.
+  const siteFilesPromise = checkSiteFiles(target).catch(() => [] as Issue[]);
 
   // ---- Crawl (BFS within the same host) ----
   const queue: string[] = [target];
@@ -95,8 +99,10 @@ export async function runAudit(options: AuditOptions): Promise<AuditReport> {
     }
   }
 
+  const siteIssues = await siteFilesPromise;
+
   const finishedAt = new Date();
-  const allIssues = pages.flatMap((p) => p.issues);
+  const allIssues = [...pages.flatMap((p) => p.issues), ...siteIssues];
 
   return {
     targetUrl: target,
@@ -105,6 +111,7 @@ export async function runAudit(options: AuditOptions): Promise<AuditReport> {
     durationMs: finishedAt.getTime() - startedAt.getTime(),
     pagesCrawled: pages.length,
     pages,
+    siteIssues,
     issues: allIssues,
     brokenLinks,
     summary: summarize(allIssues),

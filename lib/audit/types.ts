@@ -45,6 +45,8 @@ export interface AuditReport {
   durationMs: number;
   pagesCrawled: number;
   pages: PageResult[];
+  /** Site-level issues not tied to a single page (robots.txt, sitemap.xml). */
+  siteIssues: Issue[];
   issues: Issue[];
   brokenLinks: BrokenLink[];
   summary: {

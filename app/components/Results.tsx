@@ -9,6 +9,7 @@ import {
   formatBytes,
   scoreColor,
 } from "./format";
+import { downloadCsv, downloadPdf } from "./export";
 
 const CATEGORIES: Category[] = ["links", "seo", "performance", "accessibility"];
 
@@ -27,6 +28,24 @@ export default function Results({ report }: { report: AuditReport }) {
             {summary.totalIssues === 1 ? "" : "s"} found ·{" "}
             {(report.durationMs / 1000).toFixed(1)}s
           </div>
+        </div>
+        <div className="export-actions">
+          <button
+            type="button"
+            className="export-btn"
+            onClick={() => downloadCsv(report)}
+          >
+            Export CSV
+          </button>
+          <button
+            type="button"
+            className="export-btn"
+            onClick={() => {
+              void downloadPdf(report);
+            }}
+          >
+            Export PDF
+          </button>
         </div>
       </div>
 
